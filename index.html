@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAETANO BMW - Lavagem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+  <!-- PANTALLA DE PASSWORD -->
+  <div id="loginScreen" style="
+    position: fixed; inset: 0; background: #001a66;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 9999; gap: 20px;
+  ">
+    <h1 style="color: white; font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; margin: 0;">
+      CAETANO BMW
+    </h1>
+    <p style="color: #aac4ff; font-family: 'Rajdhani', sans-serif; margin: 0;">
+      Lavagem de carros / motos
+    </p>
+    <input
+      type="password"
+      id="passwordInput"
+      placeholder="Introduza a password"
+      style="
+        padding: 14px 20px; border-radius: 10px; border: none;
+        font-size: 1.1rem; width: 260px; text-align: center;
+        outline: none; margin-top: 10px;
+      "
+      onkeydown="if(event.key==='Enter') verificarPassword()"
+    >
+    <button
+      onclick="verificarPassword()"
+      style="
+        background: #2255cc; color: white; border: none;
+        padding: 14px 40px; border-radius: 10px;
+        font-size: 1rem; cursor: pointer; font-family: 'Rajdhani', sans-serif;
+      "
+    >
+      Entrar
+    </button>
+    <p id="loginErro" style="color: #ff6b6b; font-family: 'Rajdhani', sans-serif; margin: 0; display: none;">
+      Password incorreta. Tente novamente.
+    </p>
+  </div>
+
+  <script>
+    function verificarPassword() {
+      const input = document.getElementById("passwordInput").value;
+      if (input === "12") {
+        document.getElementById("loginScreen").style.display = "none";
+      } else {
+        document.getElementById("loginErro").style.display = "block";
+        document.getElementById("passwordInput").value = "";
+      }
+    }
+  </script>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-content">
+      <h1 class="header-title">CAETANO BMW</h1>
+      <p class="header-subtitle">Lavagem de carros / motos</p>
+      <p id="headerData" class="header-data"></p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- REGISTRO -->
+    <section class="card card-registro">
+      <h2 class="card-title">Novo Registo</h2>
+
+      <div class="veiculo-selector">
+        <button id="btnCarro" class="veiculo-btn active-carro" onclick="selecionarVeiculo('carro')">🚗 Carro</button>
+        <button id="btnMoto" class="veiculo-btn" onclick="selecionarVeiculo('moto')">🏍️ Moto</button>
+      </div>
+
+      <input type="text" id="matricula" class="input-matricula" placeholder="Matrícula (ex: 00-AA-00)" maxlength="12">
+
+      <div id="lavagem-tipos" class="lavagem-tipos"></div>
+
+      <p id="erro" class="erro"></p>
+
+      <button class="btn-registar" onclick="registar()">REGISTAR VEÍCULO</button>
+    </section>
+
+    <!-- LISTA -->
+    <section class="card card-lista">
+      <div class="lista-header">
+        <h2 class="card-title">Registos do Dia</h2>
+        <span id="listaCount" class="lista-count">0 veículos</span>
+      </div>
+
+      <div class="tabela-wrapper">
+        <table id="tabela" class="tabela">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Matrícula</th>
+              <th>Veículo</th>
+              <th>Tipo de Lavagem</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tabelaBody"></tbody>
+        </table>
+      </div>
+
+      <p id="vazio" class="vazio">Ainda não há registos hoje.</p>
+    </section>
+
+    <!-- CONTADORES -->
+    <section class="card contadores">
+      <h2 class="card-title">Resumo de Hoje</h2>
+      <div class="contadores-grid">
+        <div class="contador"><span class="contador-label">Simples</span><span id="cntSimples" class="contador-valor">0</span></div>
+        <div class="contador"><span class="contador-label">Oferta</span><span id="cntOferta" class="contador-valor">0</span></div>
+        <div class="contador"><span class="contador-label">Completo</span><span id="cntCompleto" class="contador-valor">0</span></div>
+        <div class="contador"><span class="contador-label">Serviço</span><span id="cntServico" class="contador-valor">0</span></div>
+        <div class="contador"><span class="contador-label">Novo</span><span id="cntNovo" class="contador-valor">0</span></div>
+        <div class="contador"><span class="contador-label">Parque</span><span id="cntParque" class="contador-valor">0</span></div>
+        <div class="contador"><span class="contador-label">BPS</span><span id="cntBPS" class="contador-valor">0</span></div>
+        <div class="contador"><span class="contador-label">Motos</span><span id="cntMotos" class="contador-valor">0</span></div>
+        <div class="contador contador-total"><span class="contador-label">TOTAL</span><span id="cntTotal" class="contador-valor">0</span></div>
+      </div>
+    </section>
+
+    <!-- ACÇÕES -->
+    <section class="card acoes">
+      <button class="btn-pdf" onclick="baixarPDF()">📄 Baixar PDF do dia</button>
+      <button class="btn-fechar-dia" onclick="fecharDiaApp()">✅ FECHAR DIA E ENVIAR</button>
+      <button class="btn-fechar-mes" onclick="fecharMesApp()">📅 FECHAR MÊS E ENVIAR</button>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
