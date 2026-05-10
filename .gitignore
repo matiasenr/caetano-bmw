@@ -2,3 +2,5 @@
 node_modules
 dist
 .firebase
+js/firebase.js
+js/email.js
